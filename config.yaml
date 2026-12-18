@@ -1,0 +1,42 @@
+setups: hpp/setups.csv
+
+pressure:
+  bootstrap_draws: 4000
+  half_seeds: [20261202, 20261203, 20261204, 20261205, 20261206]
+
+comparisons:
+  baseline: [cbc, scalar, chemistry_body, outcomes, card_dxa, hmo]
+  history_mask: [cbc, scalar, chemistry_body, outcomes]
+  half_stability: [cbc, scalar, hmo]
+  age_composition: [cbc, scalar, chemistry_body]
+  fusion: [scalar, outcomes]
+  observed_availability: [cbc, scalar, chemistry_body, outcomes, card_dxa]
+  availability_routing: [cbc, scalar, chemistry_body, outcomes, card_dxa]
+
+joint_selection:
+  base_variant: same_visit_v1
+  methods: [linear, boosting, tabicl]
+  minimum_train: 4000
+  minimum_validation: 800
+  minimum_test: 800
+  equivalence_margin_r2: 0.02
+  primary_condition: small/older_enriched
+  tasks_by_runner:
+    scalar:
+      - sbp
+      - qtc
+      - orthostatic_sbp_drop_1min
+      - ahi
+      - minimum_nocturnal_spo2
+      - odi
+      - cgm_mean_glucose
+      - cgm_coefficient_of_variation
+      - cgm_time_in_range_70_180
+      - dbp
+      - qt_interval
+      - pr_interval
+      - qrs_duration
+      - resting_hr
+      - sleep_efficiency
+      - total_sleep_time
+    chemistry_body: [waist, lean_body_mass, vat, waist_hip_ratio]
