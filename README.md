@@ -1,8 +1,16 @@
-# PhenoBench-HPP
+# What improves phenotype prediction in the Human Phenotype Project?
 
-[Human Phenotype Project](https://doi.org/10.1038/s41591-025-03790-9) (HPP). [PhenoBench task definitions](https://github.com/galsapir/phenobench-benchmark/tree/d6f1f7df32186bd38895d2b5bdaea631c173e3dc). Study-specific participant splits.
+Should we measure blood pressure once in 1,458 people or twice in 729? We tested how choices about data collection, processing and models affect prediction in the [Human Phenotype Project](https://doi.org/10.1038/s41591-025-03790-9) (HPP).
 
-90 tasks. 10 conditions. 361 setups. 2,825 paired comparisons.
+We extended 90 [PhenoBench tasks](https://github.com/galsapir/phenobench-benchmark/tree/d6f1f7df32186bd38895d2b5bdaea631c173e3dc) using study-specific participant splits. The [study plan](hpp/setups.csv) covers 10 conditions, 361 setups and 2,825 paired comparisons.
+
+## What can I reproduce?
+
+- **Without data**, rebuild the full task matrix. Each cell counts setups. One setup can test several changes.
+- **With public data**, repeat the blood pressure comparison in NHANES and the glucose analyses in BUT CGM and CGMacros. The scripts download the inputs.
+- **With authorized HPP access**, run the study pipeline and calculate the results summarized in the report. This requires the lab's data loaders and computing environment.
+
+The repository contains the analysis code and study plan. It excludes participant data, model weights, saved HPP results and the original artwork for the five report figures. The plotting code generates the task matrix and a blood pressure plot.
 
 ## Code
 
@@ -12,11 +20,13 @@
 | [loaders.py](loaders.py) | Input files, checksums and participant identifiers |
 | [cohorts.py](methods/cohorts.py) · [visits.py](hpp/visits.py) | Participant splits, visits and time windows |
 | [conditions.py](methods/conditions.py) | Modality availability, missing inputs, sample size, population mix and fusion |
-| [pressure.py](experiments/pressure.py) | Measurement allocation at fixed cost |
+| [pressure.py](experiments/pressure.py) | One or two readings per person with the same total number of readings |
 | [models.py](methods/models.py) · [tabicl.py](methods/tabicl.py) · [tcn.py](methods/tcn.py) | Ridge, boosting, TabICL and temporal convolutional networks |
 | [microbiome_calibration.py](experiments/microbiome_calibration.py) · [ldl_calibration.py](experiments/ldl_calibration.py) | Microbiome and LDL cholesterol calibration |
 | [evaluation.py](evaluation.py) | Metrics, paired differences and confidence intervals |
 | [runner.py](runner.py) · [report.py](hpp/report.py) · [plots.py](methods/plots.py) | Experiment grid, results and figures |
+
+The matrix columns are extra input (`M`), previous value (`H`), data representation (`R`), recording length (`Q`), missing inputs (`P`), training size (`N`), outcome definition (`L`), training population (`D`), model (`A`) and combined inputs (`F`).
 
 Edit [config.yaml](config.yaml) to select registered comparisons. Setups marked `fixed` always run.
 
@@ -26,6 +36,7 @@ Python 3.12, CPU. Run from the repository root in a clean environment.
 
 ```sh
 python -m pip install -r requirements.txt
+python runner.py
 python example.py
 ```
 
@@ -33,7 +44,7 @@ python example.py
 
 Training budget of 1,884 readings. Compare 1,884 people × 1 reading with 942 people × 2 readings. Five half-samples. Test set of 2,412 people. Mean absolute error difference (two minus one), 4,000 paired bootstrap draws.
 
-Expected difference in mmHg, rounded to four decimals, is −0.0352 for Ridge and −0.0329 for TabICL.
+The expected difference is −0.0352 mmHg for Ridge and −0.0329 mmHg for TabICL. Small numerical differences can occur across machines.
 
 | Command | Output in `output/` |
 | --- | --- |
