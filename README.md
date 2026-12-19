@@ -6,7 +6,7 @@ We extended 90 [PhenoBench tasks](https://github.com/galsapir/phenobench-benchma
 
 ## What can I reproduce?
 
-- **Without data**, rebuild the full task matrix. Each cell counts setups. One setup can test several changes.
+- **Without data**, rebuild Table 3. The study covered 342 of the 900 possible task and condition pairs. Each cell counts setups. One setup can test several changes.
 - **With public data**, repeat the blood pressure comparison in NHANES and the glucose analyses in BUT CGM and CGMacros. The scripts download the inputs.
 - **With authorized HPP access**, run the study pipeline and calculate the results summarized in the report. This requires the lab's data loaders and computing environment.
 
@@ -17,7 +17,7 @@ The repository contains the analysis code and study plan. It excludes participan
 | File | Function |
 | --- | --- |
 | [config.yaml](config.yaml) · [setups.csv](hpp/setups.csv) | Task groups, conditions, seeds and registered comparisons |
-| [loaders.py](loaders.py) | Input files, checksums and participant identifiers |
+| [loaders.py](loaders.py) | Read input files, verify checksums and standardize participant IDs |
 | [cohorts.py](methods/cohorts.py) · [visits.py](hpp/visits.py) | Participant splits, visits and time windows |
 | [conditions.py](methods/conditions.py) | Modality availability, missing inputs, sample size, population mix and fusion |
 | [pressure.py](experiments/pressure.py) | One or two readings per person with the same total number of readings |
@@ -54,7 +54,7 @@ The expected difference is −0.0352 mmHg for Ridge and −0.0329 mmHg for TabIC
 
 ## HPP run
 
-Authorized SGE compute job. Install the same requirements. Set absolute paths in the lab environment.
+Use an authorized Sun Grid Engine (SGE) compute job. Install the same requirements and make the inputs from both public runs available in the lab. Set the following absolute paths.
 
 | Variable | Input |
 | --- | --- |
@@ -67,4 +67,13 @@ Authorized SGE compute job. Install the same requirements. Set absolute paths in
 python runner.py --run /protected/new-directory
 ```
 
-The default configuration writes `contrasts.csv`, `examples.json`, `matrix.csv`, `matrix.png` and `pressure.png`. Intervals are pointwise. Keep HPP data and outputs in the lab.
+The default run writes all 2,825 paired differences and their pointwise 99% confidence intervals to `contrasts.csv`. The [report code](hpp/report.py) collects the four examples in `examples.json`.
+
+| Report question | Key in `examples.json` |
+| --- | --- |
+| How should we split 1,458 blood pressure readings? | `pressure` |
+| How useful is the last measurement? | `history` |
+| Why did accuracy drop after filtering gut species? | `richness` |
+| When does a longer glucose recording help? | `glucose` |
+
+The run also produces `matrix.csv`, `matrix.png` and `pressure.png`. Keep HPP data and outputs in the lab.
